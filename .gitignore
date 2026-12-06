@@ -1,0 +1,8 @@
+scale.log
+scale-run.log
+stage.json
+success.json
+notify-email.txt
+links.txt
+.scale.lock
+bin/

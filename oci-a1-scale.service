@@ -1,0 +1,32 @@
+[Unit]
+Description=Oracle Always Free A1 grab loop (Tokyo, 2 OCPU / 12 GB)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Run as the user that owns ~/.oci/config and the SSH key.
+User=root
+Environment=HOME=/root
+# Set the VCN / subnet names (and optionally NOTIFY_EMAIL) here:
+# Environment=VCN_NAME=my-vcn
+# Environment=SUBNET_NAME=my-subnet
+# Environment=NOTIFY_EMAIL=you@example.com
+# If outbound traffic must go through an HTTP proxy, set it here
+# (and SSL_CERT_FILE if the proxy intercepts TLS), e.g.:
+# Environment=ALL_PROXY=http://proxy.example.com:3128
+# Environment=HTTPS_PROXY=http://proxy.example.com:3128
+WorkingDirectory=%h/oci-a1-scale
+ExecStart=/bin/bash %h/oci-a1-scale/run-scale.sh
+# Restart=always: the loop can be killed silently mid-sleep, and
+# on-failure does NOT restart on SIGTERM (systemd treats it as a clean
+# exit). The run-scale.sh wrapper guards the success case: if
+# success.json exists it idles instead of launching again, so "always"
+# can never create a second instance after a grab.
+Restart=always
+RestartSec=15
+StandardOutput=append:%h/oci-a1-scale/scale-run.log
+StandardError=append:%h/oci-a1-scale/scale-run.log
+
+[Install]
+WantedBy=multi-user.target
